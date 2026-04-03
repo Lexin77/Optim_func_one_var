@@ -1,65 +1,71 @@
-﻿namespace Optim_func_one_var
-{
-    public class Uniform
-    {
-        public static double[] Optimize(Func<double,double> func, int a, int b, int N,double Epsx, double Epsy)
-        {
-            //Условие остановки
-            bool check = true;
-            //Присваиваивние
-            double ak = a;
-            double bk = b;
-            double delta = (bk - ak);
-            double x_appr = (ak + bk) / 2;
-        
-            while (check == true)
-            {
-                // значение функции в точке приближения на этом шаге
-                double fk_now = func(x_appr);
+﻿using System;
 
-                // Построение равномерной сетки
-                double[] x = new double[N+1];
-                x[0] = ak;
+namespace Optim_func_one_var
+{
+    /// <summary>
+    /// Uniform search optimization algorithm for finding the minimum of a function.
+    /// </summary>
+    public static class Uniform
+    {
+        /// <summary>
+        /// Finds the minimum of a function using uniform search method.
+        /// </summary>
+        /// <param name="func">The function to optimize.</param>
+        /// <param name="a">Start boundary.</param>
+        /// <param name="b">End boundary.</param>
+        /// <param name="N">Number of nodes for uniform grid.</param>
+        /// <param name="epsX">Tolerance for x.</param>
+        /// <param name="epsY">Tolerance for function value.</param>
+        /// <returns>OptimizationResult containing minimum value and approximate x.</returns>
+        public static OptimizationResult Optimize(Func<double, double> func, int a, int b, int N, double epsX, double epsY)
+        {
+            double currentLeft = a;
+            double currentRight = b;
+            double delta = currentRight - currentLeft;
+            double xApprox = (currentLeft + currentRight) / 2;
+
+            while (true)
+            {
+                double currentValue = func(xApprox);
+
+                // Build uniform grid
+                double[] x = new double[N + 1];
+                x[0] = currentLeft;
                 for (int i = 1; i <= N - 1; i++)
                 {
-                    x[i] = ak + (i * delta / N);
+                    x[i] = currentLeft + (i * delta / N);
                 }
-                x[N] = bk;
+                x[N] = currentRight;
 
-                // Вычисление значение функции в узлах
-                double[] f = new double[N+1];
-                
+                // Calculate function values at grid points
+                double[] f = new double[N + 1];
                 f[0] = func(x[0]);
-                for(int i = 1;i <= N-1; i++)
+                for (int i = 1; i <= N - 1; i++)
                 {
                     f[i] = func(x[i]);
                 }
                 f[N] = func(x[N]);
 
-                // находим минимум
+                // Find minimum
                 double min = f.Min();
-                int minIndex = Array.IndexOf(f, min); // находит индекс значенияя min
-                
-                // Переприсваивание
-                ak = x[minIndex - 1];
-                bk = x[minIndex + 1];
-                delta = (bk - ak);
-                x_appr = (ak + bk) / 2;
+                int minIndex = Array.IndexOf(f, min);
 
-                // Вычисляем значение функции в приближеном иксе на следующем шаге
-                double fk_next = func(x_appr);
+                // Update boundaries
+                currentLeft = x[minIndex - 1];
+                currentRight = x[minIndex + 1];
+                delta = currentRight - currentLeft;
+                xApprox = (currentLeft + currentRight) / 2;
 
-                if (((delta / 2) <= Epsx) & (fk_next - fk_now <= Epsy))
+                double nextValue = func(xApprox);
+
+                // Check stopping conditions
+                if ((delta / 2 <= epsX) && (nextValue - currentValue <= epsY))
                 {
-                    check = false;
+                    break;
                 }
-
             }
-            double[] result = new double[2];
-            double resy = func(x_appr);
-            result[0] = resy;
-            result[1] = x_appr;
-            return result;
+
+            return new OptimizationResult(func(xApprox), xApprox);
         }
     }
 }
