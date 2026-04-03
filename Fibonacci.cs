@@ -1,89 +1,100 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Optim_func_one_var
 {
-    public class Fibonacci
+    /// <summary>
+    /// Fibonacci search optimization algorithm for finding the minimum of a function.
+    /// </summary>
+    public static class Fibonacci
     {
-        private static int F_func(int n)
+        /// <summary>
+        /// Calculates the nth Fibonacci number using an iterative approach.
+        /// </summary>
+        private static int CalculateFibonacci(int n)
         {
-            if (n == 0)
-            {
-                return 0;
-            }
-            if (n == 1)
-            {
-                return 1;
-            }
-            else
-            {
-                return F_func(n - 1) + F_func(n - 2);
-            }
-        }
-        public static double[] Optimize(Func<double,double> func,int a, int b, double Epsx)
-        {
+            if (n <= 0) return 0;
+            if (n == 1) return 1;
 
-            // Определим порядок числа Фибоначчи N
-            int n = 0; 
-            while (F_func(n+2) < (b-a)/(2*Epsx)) {
+            int prev = 0;
+            int current = 1;
+
+            for (int i = 2; i <= n; i++)
+            {
+                int next = prev + current;
+                prev = current;
+                current = next;
+            }
+
+            return current;
+        }
+
+        /// <summary>
+        /// Finds the minimum of a function using Fibonacci search method.
+        /// </summary>
+        /// <param name="func">The function to optimize.</param>
+        /// <param name="a">Start boundary.</param>
+        /// <param name="b">End boundary.</param>
+        /// <param name="epsX">Tolerance for x.</param>
+        /// <returns>OptimizationResult containing minimum value and approximate x.</returns>
+        public static OptimizationResult Optimize(Func<double, double> func, int a, int b, double epsX)
+        {
+            // Determine the order of Fibonacci number N
+            int n = 0;
+            while (CalculateFibonacci(n + 2) < (b - a) / (2 * epsX))
+            {
                 n++;
             }
-            // Присваивание
-            int k;
-            double ak = a;
-            double bk = b;
-            double delta = bk - ak;
 
-            double x_left = 0;
-            double x_right = 0;
-            double y_left = 0;
-            double y_right = 0;
+            double currentLeft = a;
+            double currentRight = b;
+            double delta = currentRight - currentLeft;
 
-            // Основной цикл для нахождения минимума функции
-            for (k = 0; k <= n-2; k++)
+            double xLeft = 0;
+            double xRight = 0;
+            double yLeft = 0;
+            double yRight = 0;
+
+            // Main loop for finding the minimum
+            for (int k = 0; k <= n - 2; k++)
             {
-                // Вычисляем новые точки для сравнения
-                x_left = bk - delta * F_func(n - 1 - k) / F_func(n - k);
-                x_right = ak + delta * F_func(n - 1 - k)/ F_func(n - k);
+                // Calculate new points for comparison
+                xLeft = currentRight - delta * CalculateFibonacci(n - 1 - k) / CalculateFibonacci(n - k);
+                xRight = currentLeft + delta * CalculateFibonacci(n - 1 - k) / CalculateFibonacci(n - k);
 
-                // Вычисляем значения функции в новых точках
-                y_left = func(x_left);
-                y_right = func(x_right);
+                // Calculate function values at new points
+                yLeft = func(xLeft);
+                yRight = func(xRight);
 
-                // Сравниваем значения функции и обновляем границы интервала
-                if (y_left < y_right)
+                // Compare function values and update interval boundaries
+                if (yLeft < yRight)
                 {
-                    bk = x_right;
+                    currentRight = xRight;
                 }
-                if (y_left >= y_right)
+                else
                 {
-                    ak = x_left;
+                    currentLeft = xLeft;
                 }
-                // обновляем delta
-                delta = bk - ak;
+
+                // Update delta
+                delta = currentRight - currentLeft;
             }
-            // Второй этап
-            x_right += Epsx;
-            y_right = func(x_right);
-            if (y_left < y_right) {
-                bk = x_left;
-            }
-            if (y_left > y_right)
+
+            // Second phase
+            xRight += epsX;
+            yRight = func(xRight);
+
+            if (yLeft < yRight)
             {
-                ak = x_left;
+                currentRight = xLeft;
             }
-            double[] result = new double[2];
-            //Ответ  Находим среднее значение между границами как приближенную точку минимума
-            double x_appr = (ak + bk) / 2;
-            double resy = func(x_appr);
-            result[0] = resy;
-            result[1] = x_appr;
-            return result;
-            
+            else if (yLeft > yRight)
+            {
+                currentLeft = xLeft;
+            }
+
+            // Calculate approximate minimum point as midpoint of final interval
+            double xApprox = (currentLeft + currentRight) / 2;
+            return new OptimizationResult(func(xApprox), xApprox);
         }
     }
 }

@@ -1,56 +1,58 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Optim_func_one_var
 {
-    public class Dichotomy
+    /// <summary>
+    /// Dichotomy (bisection) optimization algorithm for finding the minimum of a function.
+    /// </summary>
+    public static class Dichotomy
     {
-        public static double[] Optimize(Func<double, double> func,int a,int b,double Epsx,double Epsy,double Delta)
+        /// <summary>
+        /// Finds the minimum of a function using dichotomy method.
+        /// </summary>
+        /// <param name="func">The function to optimize.</param>
+        /// <param name="a">Start boundary.</param>
+        /// <param name="b">End boundary.</param>
+        /// <param name="epsX">Tolerance for x.</param>
+        /// <param name="epsY">Tolerance for function value.</param>
+        /// <param name="delta">Minimum search interval offset.</param>
+        /// <returns>OptimizationResult containing minimum value and approximate x.</returns>
+        public static OptimizationResult Optimize(Func<double, double> func, int a, int b, double epsX, double epsY, double delta)
         {
-            bool check = true;
-            double ak = a;
-            double bk = b;
-            double x_appr = (ak + bk) / 2;
+            double currentLeft = a;
+            double currentRight = b;
+            double xApprox = (currentLeft + currentRight) / 2;
 
-            while (check)
+            while (true)
             {
-                double f_now = func(x_appr);
+                double currentValue = func(xApprox);
 
-                double x_left = x_appr - Delta / 2; 
-                double x_right = x_appr + Delta / 2;
+                double xLeft = xApprox - delta / 2;
+                double xRight = xApprox + delta / 2;
 
-                double f_left = func(x_left);
-                double f_right = func(x_right);
+                double fLeft = func(xLeft);
+                double fRight = func(xRight);
 
-                if (f_left < f_right)
+                if (fLeft < fRight)
                 {
-                    bk = x_right;
+                    currentRight = xRight;
                 }
-                if (f_left >= f_right)
+                else
                 {
-                    ak = x_left;
-                }
-                
-                x_appr = (ak + bk)/2;
-
-                double f_next = func(x_appr);
-
-                if (((bk-ak) <= Epsx) & (Math.Abs(f_next - f_now) <= Epsy))
-                {
-                    check = false;
+                    currentLeft = xLeft;
                 }
 
-                
+                xApprox = (currentLeft + currentRight) / 2;
+                double nextValue = func(xApprox);
+
+                // Check stopping conditions
+                if ((currentRight - currentLeft <= epsX) && (Math.Abs(nextValue - currentValue) <= epsY))
+                {
+                    break;
+                }
             }
 
-            double[] result = new double[2];
-            double resy = func(x_appr);
-            result[0] = resy;
-            result[1] = x_appr;
-            return result;
+            return new OptimizationResult(func(xApprox), xApprox);
         }
     }
 }

@@ -1,65 +1,64 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Optim_func_one_var
 {
-    public class Golden_sec
+    /// <summary>
+    /// Golden section search optimization algorithm for finding the minimum of a function.
+    /// </summary>
+    public static class GoldenSection
     {
-        public static double[] Optimize(Func<double, double> func, int a, int b,double Epsx,double Epsy)
+        // Golden ratio constant (approximately 1.618)
+        private const double GoldenRatio = 1.618033988749895;
+
+        /// <summary>
+        /// Finds the minimum of a function using golden section search method.
+        /// </summary>
+        /// <param name="func">The function to optimize.</param>
+        /// <param name="a">Start boundary.</param>
+        /// <param name="b">End boundary.</param>
+        /// <param name="epsX">Tolerance for x.</param>
+        /// <param name="epsY">Tolerance for function value.</param>
+        /// <returns>OptimizationResult containing minimum value and approximate x.</returns>
+        public static OptimizationResult Optimize(Func<double, double> func, int a, int b, double epsX, double epsY)
         {
-            bool check = true;
-            // Начальные границы интервала
-            double ak = a;
-            double bk = b;
-            // Начальное приближение (середина интервала)
-            double x_appr = (ak + bk) / 2;
+            double currentLeft = a;
+            double currentRight = b;
+            double xApprox = (currentLeft + currentRight) / 2;
 
-            // Золотое сечение (приблизительно 1.618)
-            const double gamma = 1.618;
-
-            while (check)
+            while (true)
             {
-                // Вычисляем длину текущего интервала
-                double delta = bk - ak;
+                double delta = currentRight - currentLeft;
+                double currentValue = func(xApprox);
 
-                // Значение функции в текущем приближении
-                double y_now = func(x_appr);
+                // Calculate new points using golden ratio
+                double xLeft = currentRight - delta / (GoldenRatio * GoldenRatio);
+                double xRight = currentLeft + delta / GoldenRatio;
 
-                // Вычисляем новые точки для сравнения
-                double x_left = bk - delta / Math.Pow(gamma,2);
-                double x_right = ak + delta / gamma;
+                double yLeft = func(xLeft);
+                double yRight = func(xRight);
 
-                // Значения функции в новых точках
-                double y_left = func(x_left);
-                double y_right = func(x_right);
-
-                // Сравниваем значения функции и обновляем границы интервала
-                if (y_left < y_right)
+                // Compare function values and update interval boundaries
+                if (yLeft < yRight)
                 {
-                    bk = x_right;
+                    currentRight = xRight;
                 }
-                if (y_left >= y_right)
+                else
                 {
-                    ak = x_left;
+                    currentLeft = xLeft;
                 }
 
-                // Обновляем текущее приближение
-                x_appr = (ak + bk) / 2;
-                double y_next = func(x_appr);
-                // Проверяем условия остановки: длина интервала и изменение значения функции
-                if (bk-ak <= Epsx & Math.Abs(y_next - y_now) <= Epsy)
+                // Update approximation
+                xApprox = (currentLeft + currentRight) / 2;
+                double nextValue = func(xApprox);
+
+                // Check stopping conditions
+                if ((currentRight - currentLeft <= epsX) && (Math.Abs(nextValue - currentValue) <= epsY))
                 {
-                    check = false;
+                    break;
                 }
             }
-            double[] result = new double[2];
-            double resy = func(x_appr);
-            result[0] = resy;
-            result[1] = x_appr;
-            return result;
+
+            return new OptimizationResult(func(xApprox), xApprox);
         }
     }
 }
